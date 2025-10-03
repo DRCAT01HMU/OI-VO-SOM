@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm: Ối Vỡ Sớm - TEAMDRCAT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+        }
+        .watermark {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            font-size: 2rem;
+            font-weight: 700;
+            color: rgba(0, 74, 173, 0.08);
+            z-index: 0;
+            pointer-events: none;
+            transform: rotate(-15deg);
+        }
+        .quiz-option {
+            transition: all 0.2s ease-in-out;
+        }
+        .quiz-option:hover {
+            transform: translateX(5px);
+            background-color: #e0f2fe; /* light-blue-100 */
+        }
+        .quiz-option input:checked + label {
+            background-color: #bae6fd; /* light-blue-300 */
+            border-color: #38bdf8; /* light-blue-500 */
+        }
+        .correct-answer {
+            background-color: #dcfce7 !important; /* green-100 */
+            border-left: 4px solid #4ade80; /* green-400 */
+        }
+        .incorrect-answer {
+            background-color: #fee2e2 !important; /* red-100 */
+            border-left: 4px solid #f87171; /* red-400 */
+        }
+        .actual-correct-answer {
+             border-left: 4px solid #4ade80; /* green-400 */
+        }
+        .explanation {
+            font-style: italic;
+            color: #1d4ed8; /* blue-700 */
+            margin-top: 8px;
+            padding: 8px;
+            background-color: #e0f2fe; /* blue-100 */
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div class="watermark">TEAMDRCAT</div>
+
+    <div class="container mx-auto p-4 md:p-8 max-w-4xl">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-blue-800 flex items-center justify-center gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="bi bi-heart-pulse-fill" viewBox="0 0 16 16">
+                    <path d="M1.475 9.063C.813 8.428 0 7.532 0 6.5C0 4.42 1.582 3.5 3.5 3.5C4.945 3.5 6.136 4.138 7.01 5.053L8 6.105l.99-1.052C9.864 4.138 11.055 3.5 12.5 3.5C14.418 3.5 16 4.42 16 6.5c0 1.032-.813 1.928-1.475 2.563C13.82 9.68 12.49 10.5 11 11.5a6.6 6.6 0 0 1-1 .818l-2 1.333-2-1.333a6.6 6.6 0 0 1-1-.818C3.51 10.5 2.18 9.68 1.475 9.063M.5 8.882C.585 8.956.682 9.03.79 9.107c.75 1.01 2.36 2.05 3.966 2.912a5.6 5.6 0 0 0 1.168.665l.93.62-1.63-3.26c-.05-.1-.06-.216.01-.316.07-.1.18-.16.3-.16h1.5l.78 1.56.78-1.56h1.5c.12 0 .23.06.3.16.07.1.06.216-.01.316l-1.63 3.26.93-.62a5.6 5.6 0 0 0 1.168-.665c1.606-.862 3.216-1.902 3.966-2.912.108-.077.205-.15.29-.224C15.79 8.339 16.5 7.54 16.5 6.5A2.01 2.01 0 0 0 14.5 4.5c-1.125 0-2.11.558-2.813 1.333L8.5 8.687l-3.187-2.854C4.61 5.058 3.625 4.5 2.5 4.5A2.01 2.01 0 0 0 .5 6.5c0 1.04.71 1.839 1.437 2.442z"/>
+                </svg>
+                ÔN TẬP CÙNG TEAMDRCAT
+            </h1>
+            <p class="text-lg text-gray-600 mt-2">Bài trắc nghiệm: Ối Vỡ Sớm</p>
+        </header>
+
+        <main id="quiz-container" class="bg-white p-6 md:p-8 rounded-2xl shadow-lg space-y-6">
+            <!-- Questions will be injected here by JavaScript -->
+        </main>
+
+        <div id="results-container" class="hidden bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+            <h2 id="score" class="text-2xl md:text-3xl font-bold text-center text-blue-800 mb-6"></h2>
+            <div id="results-details" class="space-y-6">
+                <!-- Detailed results will be injected here -->
+            </div>
+        </div>
+
+        <footer class="text-center mt-8 space-y-4">
+            <button id="submit-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full shadow-md transition duration-300 transform hover:scale-105">Nộp bài</button>
+            <button id="retry-btn" class="hidden bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-full shadow-md transition duration-300 transform hover:scale-105">Làm lại</button>
+            <p class="text-gray-700 font-bold mt-8">DỮ LIỆU ĐƯỢC BIÊN SOẠN VÀ TỔNG HỢP BỞI TEAMDRCAT</p>
+        </footer>
+
+    </div>
+
+    <script>
+        // --- DATA SOURCE ---
+        const quizData = [
+            {
+                question: "Chọn một câu sai về nguyên nhân của vỡ ối non:",
+                options: ["Đa ối.", "Hở eo tử cung.", "Viêm màng ối.", "Nhau tiền đạo trung tâm.", "Ngôi thai bất thường."],
+                answer: "Nhau tiền đạo trung tâm.",
+                explanation: "Nhau tiền đạo trung tâm thường gây chảy máu trong thai kỳ chứ không phải là nguyên nhân trực tiếp gây vỡ ối non."
+            },
+            {
+                question: "Về ối vỡ non, chọn một câu đúng sau đây:",
+                options: [
+                    "Thời gian từ lúc ối vỡ cho đến khi bắt đầu có chuyển dạ càng ngắn nếu thai kỳ càng non tháng.",
+                    "Một bước không thể thiếu để chẩn đoán ối vỡ là phải khám mỏ vịt.",
+                    "Nếu khám âm đạo thấy còn màng ối, có thể loại trừ chẩn đoán ối vỡ.",
+                    "Ối vỡ non chỉ ảnh hưởng đến tiên lượng con, không ảnh hưởng đến tiên lượng mẹ.",
+                    "Nghĩ đến ối vỡ khi pH dịch túi cùng sau từ 4,5 - 5,5."
+                ],
+                answer: "Một bước không thể thiếu để chẩn đoán ối vỡ là phải khám mỏ vịt.",
+                explanation: "Khám bằng mỏ vịt giúp quan sát trực tiếp nước ối chảy ra từ cổ tử cung, là một bước chẩn đoán quan trọng và giúp hạn chế nguy cơ nhiễm trùng ngược dòng."
+            },
+            {
+                question: "Một trong những phương pháp sau đây không dùng để chẩn đoán ối vỡ:",
+                options: [
+                    "Soi buồng ối.",
+                    "Chứng nghiệm kết tinh lá dương xỉ.",
+                    "Chứng nghiệm Nitrazine.",
+                    "Khảo sát độ dai của dịch nhầy cổ tử cung.",
+                    "Đặt băng vệ sinh sạch và khô theo dõi."
+                ],
+                answer: "Khảo sát độ dai của dịch nhầy cổ tử cung.",
+                explanation: "Khảo sát độ dai của dịch nhầy cổ tử cung là phương pháp dùng để đánh giá ảnh hưởng của estrogen lên chất nhầy, không liên quan đến chẩn đoán vỡ ối."
+            },
+            {
+                question: "Về xử trí ối vỡ non, chọn một câu đúng dưới đây:",
+                options: [
+                    "Tất cả trường hợp ối vỡ non đều phải được giục sanh.",
+                    "Cho kháng sinh ngừa nhiễm trùng, chỉ chờ chuyển dạ tự nhiên.",
+                    "Có thể dùng corticoide trong trường hợp thai còn non tháng giúp phổi thai trưởng thành sớm.",
+                    "Nếu thai còn non tháng có thể bơm dung dịch sinh lý vào buồng ối giúp thai tiếp tục phát triển.",
+                    "Tất cả mọi trường hợp ối vỡ non đều phải mổ lấy thai."
+                ],
+                answer: "Có thể dùng corticoide trong trường hợp thai còn non tháng giúp phổi thai trưởng thành sớm.",
+                explanation: "Corticosteroid được chỉ định cho thai từ 24 đến 34 tuần để thúc đẩy sự trưởng thành của phổi thai nhi, giảm nguy cơ suy hô hấp ở trẻ non tháng."
+            },
+            {
+                question: "Ối vỡ non được định nghĩa là ối vỡ thời điểm:",
+                options: [
+                    "Trước giai đoạn thai có thể sống được.",
+                    "Trước giai đoạn 2 của quá trình chuyển dạ.",
+                    "Trước tuần lễ thứ 32 của thai kỳ.",
+                    "Trước khi chuyển dạ.",
+                    "Trước tuần lễ thứ 38 của thai kỳ."
+                ],
+                answer: "Trước khi chuyển dạ.",
+                explanation: "Ối vỡ non (PROM) là tình trạng vỡ màng ối trước khi có dấu hiệu bắt đầu chuyển dạ, bất kể tuổi thai."
+            },
+            {
+                question: "Dấu hiệu nào sau đây có giá trị nhất để chẩn đoán ối vỡ sớm nếu sau khi khám mỏ vịt không thấy có nước ối đọng trong âm đạo?",
+                options: [
+                    "Sản phụ có sốt.",
+                    "Khám âm đạo qua lỗ cổ tử cung không sờ thấy màng ối.",
+                    "Siêu âm thấy lượng nước ối ít.",
+                    "Bề cao tử cung nhỏ lại so với lần khám trước.",
+                    "Đặt băng vệ sinh theo dõi thấy thấm ướt liên tục."
+                ],
+                answer: "Đặt băng vệ sinh theo dõi thấy thấm ướt liên tục.",
+                explanation: "Khi các dấu hiệu khác không rõ ràng, việc theo dõi băng vệ sinh thấm ướt liên tục dịch trong, không màu, không mùi là một dấu hiệu lâm sàng có giá trị."
+            },
+            {
+                question: "Những nguyên nào sau đây của ối vỡ non có thể phòng ngừa được:",
+                options: ["Đa ối", "Ngôi bất thường", "Viêm màng ối", "Song thai"],
+                answer: "Viêm màng ối",
+                explanation: "Viêm màng ối là một tình trạng nhiễm trùng. Việc quản lý và điều trị tốt các nhiễm trùng đường sinh dục trong thai kỳ có thể giúp phòng ngừa được."
+            },
+            {
+                question: "Thai phụ 25 tuổi, thai 33 tuần vào viện vì ra nước âm đạo giờ thứ 2. Khám xác định có ối vỡ non, không có dấu hiệu nhiễm trùng, tim thai bình thường. Hướng xử trí thích hợp là:",
+                options: [
+                    "Mổ lấy thai",
+                    "Cho kháng sinh + gây chuyển dạ ngay",
+                    "Cho kháng sinh + Corticoid, chờ chuyển dạ tự nhiên",
+                    "Cho kháng sinh + Corticoid, đợi sau 24 giờ sẽ gây chuyển dạ"
+                ],
+                answer: "Cho kháng sinh + Corticoid, chờ chuyển dạ tự nhiên",
+                explanation: "Ở tuổi thai này, xử trí mong đợi là hợp lý. Kháng sinh để dự phòng nhiễm trùng, Corticoid để hỗ trợ phổi thai nhi và chờ đợi chuyển dạ tự nhiên."
+            },
+            {
+                question: "Sản phụ có thai 33 tuần vào viện vì ra nước âm đạo đã 24 giờ, kèm theo có sốt. Khám thấy có dấu hiệu nhiễm khuẩn ối, sốt 39oC, tim thai 180L/ph, CTC đóng kín. Xử trí thích hợp nhất là:",
+                options: [
+                    "Hạ sốt, kháng sinh, gây chuyển dạ",
+                    "Hạ sốt, kháng sinh, corticoid, gây chuyển dạ",
+                    "Hạ sốt, kháng sinh, mổ lấy thai",
+                    "Hạ sốt, kháng sinh, corticoid, mổ lấy thai"
+                ],
+                answer: "Hạ sốt, kháng sinh, corticoid, gây chuyển dạ",
+                explanation: "Khi có dấu hiệu nhiễm trùng ối, cần chấm dứt thai kỳ. Tuy nhiên, thai mới 33 tuần vẫn cần corticoid hỗ trợ phổi. Gây chuyển dạ là phương pháp phù hợp nếu không có chống chỉ định."
+            },
+            {
+                question: "Chọn một câu sai về ối vỡ sớm:",
+                options: ["Gây ngôi thai bất thường", "Gây chuyển dạ kéo dài", "Gây suy thai", "Gây nhiễm khuẩn ối"],
+                answer: "Gây ngôi thai bất thường",
+                explanation: "Ngôi thai bất thường là một trong những nguyên nhân gây ra ối vỡ sớm, chứ không phải là hậu quả của nó."
+            },
+            {
+                question: "Nhận định sau đúng hay sai: 'Ối vỡ non là ối vỡ khi bắt đầu chuyển dạ'",
+                options: ["Đúng", "Sai"],
+                answer: "Sai",
+                explanation: "Ối vỡ non là ối vỡ trước khi có chuyển dạ. Ối vỡ khi bắt đầu chuyển dạ là ối vỡ sớm."
+            },
+            {
+                question: "Nhận định sau đúng hay sai: 'Nước ối có pH kiềm'",
+                options: ["Đúng", "Sai"],
+                answer: "Đúng",
+                explanation: "Nước ối có pH kiềm (khoảng 7.0-7.5), trong khi dịch âm đạo có tính axit (pH 4.5-6.0). Đây là cơ sở của test Nitrazine."
+            },
+            {
+                question: "Nhận định sau đúng hay sai: 'Viêm âm đạo - cổ tử cung dễ dẫn đến ối vỡ non'",
+                options: ["Đúng", "Sai"],
+                answer: "Đúng",
+                explanation: "Nhiễm trùng đường sinh dục dưới có thể lan lên trên, làm yếu màng ối và gây vỡ ối non."
+            },
+            {
+                question: "Nhận định sau đúng hay sai: 'Ối vỡ non thường gây nhiễm khuẩn ối'",
+                options: ["Đúng", "Sai"],
+                answer: "Đúng",
+                explanation: "Khi màng ối vỡ, hàng rào bảo vệ thai nhi bị phá vỡ, làm tăng nguy cơ vi khuẩn xâm nhập gây nhiễm khuẩn ối."
+            },
+            {
+                question: "Nhận định sau đúng hay sai: 'Ối vỡ non xảy ra ở người bị hở eo cổ tử cung'",
+                options: ["Đúng", "Sai"],
+                answer: "Đúng",
+                explanation: "Hở eo tử cung là một trong những nguyên nhân cơ học có thể dẫn đến vỡ ối non do áp lực buồng ối tác động lên màng ối ở vị trí cổ tử cung không đóng kín."
+            },
+            {
+                question: "Nhận định sau đúng hay sai: 'Khi gặp ối vỡ non thai đủ tháng thì ta nên chờ cuộc chuyển dạ tiến triển tự nhiên'",
+                options: ["Đúng", "Sai"],
+                answer: "Đúng",
+                explanation: "Với thai đủ tháng và không có dấu hiệu nhiễm trùng, có thể theo dõi chờ chuyển dạ tự nhiên trong một khoảng thời gian nhất định trước khi can thiệp khởi phát chuyển dạ."
+            },
+            {
+                question: "Nhận định sau đúng hay sai: 'Corticoides được dùng để kích thích phổi thai nhi trưởng thành trong ối vỡ non mà thai dưới 35 tuần'",
+                options: ["Đúng", "Sai"],
+                answer: "Đúng",
+                explanation: "Liệu pháp Corticosteroid được khuyến cáo cho các trường hợp ối vỡ non ở tuổi thai từ 24 đến 34 tuần để giảm nguy cơ suy hô hấp ở trẻ sơ sinh."
+            },
+            {
+                question: "Nhận định sau đúng hay sai: 'Ối vỡ non làm tăng tỷ lệ tử vong chu sinh'",
+                options: ["Đúng", "Sai"],
+                answer: "Đúng",
+                explanation: "Các biến chứng của ối vỡ non như sinh non, nhiễm trùng, suy thai... đều góp phần làm tăng tỷ lệ tử vong chu sinh."
+            },
+            {
+                question: "Nhận định sau đúng hay sai: 'Trong ối vỡ non không nên dùng kháng sinh vì sợ thai bị ảnh hưởng'",
+                options: ["Đúng", "Sai"],
+                answer: "Sai",
+                explanation: "Kháng sinh dự phòng được chỉ định trong xử trí mong đợi ối vỡ non để kéo dài thời gian tiềm tàng và giảm nguy cơ nhiễm trùng cho cả mẹ và con."
+            },
+            {
+                question: "Khi gặp một trường hợp ối vỡ non mà thai chưa đủ tháng, ở tuyến dưới cần phải làm:",
+                options: [
+                    "Cho kháng sinh và theo dõi",
+                    "Tư vấn, có thể nằm ở nhà đợi chuyển dạ",
+                    "Cho kháng sinh, tư vấn, nằm theo dõi tại trạm",
+                    "Tư vấn, cho kháng sinh và chuyển lên tuyến trên",
+                    "Cho kháng sinh, khởi phát chuyển dạ"
+                ],
+                answer: "Tư vấn, cho kháng sinh và chuyển lên tuyến trên",
+                explanation: "Ối vỡ non ở thai non tháng là một tình trạng nguy cơ cao, cần được quản lý tại các cơ sở y tế có đủ điều kiện chăm sóc sơ sinh non tháng."
+            },
+            {
+                question: "Dấu chứng nào sau đây không nằm trong nhiễm trùng ối:",
+                options: ["Sốt > 38 độ C", "Bạch cầu tăng", "Tử cung co cứng", "Tim thai suy", "Dịch âm đạo có mùi"],
+                answer: "Tử cung co cứng",
+                explanation: "Tử cung co cứng là dấu hiệu của nhau bong non, không phải là triệu chứng điển hình của nhiễm trùng ối. Trong nhiễm trùng ối, tử cung có thể tăng co bóp hoặc đau khi sờ nắn."
+            },
+             {
+                question: "Yếu tố nào sau đây không phải là yếu tố nguy cơ của ối vỡ non:",
+                options: ["Hỏi về tiền sử sản khoa", "Đánh giá xem có nhiễm khuẩn ối không", "Khảo sát lại siêu âm thai và ối", "Theo dõi tim thai trên Monitoring sản khoa", "Đánh giá tuổi thai một cách cẩn thận"],
+                answer: "Hỏi về tiền sử sản khoa",
+                explanation: "Hỏi tiền sử là một bước trong việc khám và chẩn đoán, không phải là một yếu tố nguy cơ. Các yếu tố nguy cơ bao gồm nhiễm trùng, đa thai, đa ối, tiền sử vỡ ối non..."
+            }
+        ];
+
+        // --- DOM Elements ---
+        const quizContainer = document.getElementById('quiz-container');
+        const resultsContainer = document.getElementById('results-container');
+        const scoreElement = document.getElementById('score');
+        const resultsDetails = document.getElementById('results-details');
+        const submitBtn = document.getElementById('submit-btn');
+        const retryBtn = document.getElementById('retry-btn');
+
+        let shuffledQuestions = [];
+
+        // --- Functions ---
+
+        /**
+         * Shuffles array in place.
+         * @param {Array} a items An array containing the items.
+         */
+        function shuffle(a) {
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        /**
+         * Loads and displays the quiz questions.
+         */
+        function loadQuiz() {
+            // Reset state
+            quizContainer.innerHTML = '';
+            resultsContainer.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            submitBtn.classList.remove('hidden');
+            retryBtn.classList.add('hidden');
+
+            shuffledQuestions = shuffle([...quizData]);
+            
+            shuffledQuestions.forEach((q, index) => {
+                const questionElement = document.createElement('div');
+                questionElement.classList.add('question-block', 'border-b', 'pb-6', 'mb-6', 'border-gray-200');
+                
+                const questionTitle = document.createElement('h3');
+                questionTitle.classList.add('text-lg', 'font-semibold', 'mb-4', 'text-gray-900');
+                questionTitle.innerText = `${index + 1}. ${q.question}`;
+                questionElement.appendChild(questionTitle);
+
+                const optionsList = document.createElement('ul');
+                optionsList.classList.add('space-y-3');
+                
+                const shuffledOptions = shuffle([...q.options]);
+                
+                shuffledOptions.forEach(option => {
+                    const optionItem = document.createElement('li');
+                    optionItem.classList.add('quiz-option');
+
+                    const input = document.createElement('input');
+                    input.type = 'radio';
+                    input.name = `question${index}`;
+                    input.value = option;
+                    input.id = `q${index}_${option.replace(/\s+/g, '')}`;
+                    input.classList.add('hidden');
+
+                    const label = document.createElement('label');
+                    label.htmlFor = `q${index}_${option.replace(/\s+/g, '')}`;
+                    label.innerText = option;
+                    label.classList.add('block', 'p-4', 'rounded-lg', 'border', 'border-gray-300', 'cursor-pointer', 'hover:border-blue-500', 'transition-colors');
+                    
+                    optionItem.appendChild(input);
+                    optionItem.appendChild(label);
+                    optionsList.appendChild(optionItem);
+                });
+
+                questionElement.appendChild(optionsList);
+                quizContainer.appendChild(questionElement);
+            });
+        }
+
+        /**
+         * Calculates score and shows the results.
+         */
+        function showResults() {
+            window.scrollTo(0, 0);
+
+            let score = 0;
+            resultsDetails.innerHTML = '';
+
+            shuffledQuestions.forEach((q, index) => {
+                const selectedOption = document.querySelector(`input[name="question${index}"]:checked`);
+                const userAnswer = selectedOption ? selectedOption.value : null;
+
+                if (userAnswer === q.answer) {
+                    score++;
+                }
+
+                const resultBlock = document.createElement('div');
+                resultBlock.classList.add('result-block', 'border-b', 'pb-4', 'border-gray-200');
+
+                const questionTitle = document.createElement('h4');
+                questionTitle.classList.add('text-md', 'font-semibold', 'mb-3');
+                questionTitle.innerText = `${index + 1}. ${q.question}`;
+                resultBlock.appendChild(questionTitle);
+                
+                const optionsList = document.createElement('ul');
+                optionsList.classList.add('space-y-2');
+                
+                q.options.forEach(option => {
+                    const li = document.createElement('li');
+                    li.innerText = option;
+                    li.classList.add('p-3', 'rounded-md');
+
+                    if (option === q.answer) {
+                        li.classList.add('correct-answer');
+                    }
+                    
+                    if (userAnswer && userAnswer !== q.answer && userAnswer === option) {
+                         li.classList.add('incorrect-answer');
+                    } else if (userAnswer && userAnswer === q.answer && userAnswer === option) {
+                         li.classList.add('correct-answer');
+                    }
+                     
+                    if (!userAnswer && option === q.answer) {
+                        li.classList.add('actual-correct-answer');
+                    }
+
+                    optionsList.appendChild(li);
+                });
+                
+                resultBlock.appendChild(optionsList);
+
+                if (q.explanation) {
+                    const explanationElement = document.createElement('p');
+                    explanationElement.classList.add('explanation');
+                    let explanationText = `Đáp án đúng là: "${q.answer}".`;
+                    if (userAnswer) {
+                        explanationText = `Bạn đã chọn: "${userAnswer}". ${explanationText}`
+                    } else {
+                        explanationText = `Bạn đã không trả lời câu này. ${explanationText}`
+                    }
+                    explanationText += `\nGiải thích: ${q.explanation}`;
+                    explanationElement.innerText = explanationText;
+                    resultBlock.appendChild(explanationElement);
+                }
+
+                resultsDetails.appendChild(resultBlock);
+            });
+
+            scoreElement.innerText = `Bạn đã trả lời đúng ${score} trên ${shuffledQuestions.length} câu!`;
+            quizContainer.classList.add('hidden');
+            resultsContainer.classList.remove('hidden');
+            submitBtn.classList.add('hidden');
+            retryBtn.classList.remove('hidden');
+        }
+
+
+        // --- Event Listeners ---
+        submitBtn.addEventListener('click', showResults);
+        retryBtn.addEventListener('click', () => {
+            window.scrollTo(0, 0);
+            loadQuiz();
+        });
+
+        // --- Initial Load ---
+        document.addEventListener('DOMContentLoaded', loadQuiz);
+    </script>
+</body>
+</html>
